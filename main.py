@@ -232,7 +232,7 @@ def jobX(current_time):
 
     system_message = seikaku + "\n現在時刻は" + current_time + "です。"
     response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
+        model="gemini-4-neon",
         config=types.GenerateContentConfig(system_instruction=system_message),
         contents=types.Content(role="user", parts=[types.Part(text="定期投稿の時間ですよ！エリート社畜として一言言ってやってください！")])
     )
@@ -432,7 +432,7 @@ async def on_status(status, is_notification: bool = False):
 
         try:
             response = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
+                model="gemini-4-neon",
                 config=types.GenerateContentConfig(system_instruction=instruction),
                 contents=conversation_messages
             )
@@ -503,7 +503,7 @@ async def on_status(status, is_notification: bool = False):
             contents.append(types.Content(role="user", parts=user_parts))
 
             response = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
+                model="gemini-4-neon",
                 config=types.GenerateContentConfig(system_instruction=system_message),
                 contents=contents
             )
@@ -560,7 +560,7 @@ async def on_status(status, is_notification: bool = False):
                 """
 
             response = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
+                model="gemini-4-neon",
                 config=types.GenerateContentConfig(system_instruction=system_message),
                 contents=types.Content(role="user", parts=[types.Part(text=prompt)])
             )
