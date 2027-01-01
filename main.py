@@ -19,6 +19,7 @@ load_dotenv()
 Token = os.getenv("TOKEN")
 Server = os.getenv("SERVER")
 Apikey = os.getenv("APIKEY")  # Gemini API Key
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-helium"
 
 if not Server or not Token:
     print("Warning: SERVER or TOKEN is not set in environment.")
@@ -232,7 +233,7 @@ def jobX(current_time):
 
     system_message = seikaku + "\n現在時刻は" + current_time + "です。"
     response = client.models.generate_content(
-        model="gemini-4-neon",
+        model=GEMINI_MODEL,
         config=types.GenerateContentConfig(system_instruction=system_message),
         contents=types.Content(role="user", parts=[types.Part(text="定期投稿の時間ですよ！エリート社畜として一言言ってやってください！")])
     )
@@ -432,7 +433,7 @@ async def on_status(status, is_notification: bool = False):
 
         try:
             response = client.models.generate_content(
-                model="gemini-4-neon",
+                model=GEMINI_MODEL,
                 config=types.GenerateContentConfig(system_instruction=instruction),
                 contents=conversation_messages
             )
@@ -503,7 +504,7 @@ async def on_status(status, is_notification: bool = False):
             contents.append(types.Content(role="user", parts=user_parts))
 
             response = client.models.generate_content(
-                model="gemini-4-neon",
+                model=GEMINI_MODEL,
                 config=types.GenerateContentConfig(system_instruction=system_message),
                 contents=contents
             )
@@ -560,7 +561,7 @@ async def on_status(status, is_notification: bool = False):
                 """
 
             response = client.models.generate_content(
-                model="gemini-4-neon",
+                model=GEMINI_MODEL,
                 config=types.GenerateContentConfig(system_instruction=system_message),
                 contents=types.Content(role="user", parts=[types.Part(text=prompt)])
             )
