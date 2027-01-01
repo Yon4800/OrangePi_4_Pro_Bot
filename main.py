@@ -20,6 +20,12 @@ Token = os.getenv("TOKEN")
 Server = os.getenv("SERVER")
 Apikey = os.getenv("APIKEY")  # Gemini API Key
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-helium"
+GEMINI_THINKING_LEVEL = os.getenv("GEMINI_THINKING_LEVEL", "").strip().lower()
+
+def build_generate_config(system_instruction: str, **kwargs):
+    if GEMINI_THINKING_LEVEL:
+        kwargs["thinking_config"] = types.ThinkingConfig(thinking_level=GEMINI_THINKING_LEVEL)
+    return types.GenerateContentConfig(system_instruction=system_instruction, **kwargs)
 
 if not Server or not Token:
     print("Warning: SERVER or TOKEN is not set in environment.")
@@ -234,7 +240,7 @@ def jobX(current_time):
     system_message = seikaku + "\n現在時刻は" + current_time + "です。"
     response = client.models.generate_content(
         model=GEMINI_MODEL,
-        config=types.GenerateContentConfig(system_instruction=system_message),
+        config=build_generate_config(system_message),
         contents=types.Content(role="user", parts=[types.Part(text="定期投稿の時間ですよ！エリート社畜として一言言ってやってください！")])
     )
     safe_text = re.sub(r"@[\w\-\.]+(?:@[\w\-\.]+)?", "", response.text).strip()
@@ -434,7 +440,7 @@ async def on_status(status, is_notification: bool = False):
         try:
             response = client.models.generate_content(
                 model=GEMINI_MODEL,
-                config=types.GenerateContentConfig(system_instruction=instruction),
+                config=build_generate_config(instruction),
                 contents=conversation_messages
             )
             reply_text = response.text.strip()
@@ -505,7 +511,7 @@ async def on_status(status, is_notification: bool = False):
 
             response = client.models.generate_content(
                 model=GEMINI_MODEL,
-                config=types.GenerateContentConfig(system_instruction=system_message),
+                config=build_generate_config(system_message),
                 contents=contents
             )
             response_text = response.text or "（返答エラー）"
@@ -562,7 +568,7 @@ async def on_status(status, is_notification: bool = False):
 
             response = client.models.generate_content(
                 model=GEMINI_MODEL,
-                config=types.GenerateContentConfig(system_instruction=system_message),
+                config=build_generate_config(system_message),
                 contents=types.Content(role="user", parts=[types.Part(text=prompt)])
             )
             safe_text = re.sub(r"@[\w\-\.]+(?:@[\w\-\.]+)?", "", response.text).strip()
