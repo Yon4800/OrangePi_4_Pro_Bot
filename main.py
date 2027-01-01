@@ -21,10 +21,27 @@ Server = os.getenv("SERVER")
 Apikey = os.getenv("APIKEY")  # Gemini API Key
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-helium"
 GEMINI_THINKING_LEVEL = os.getenv("GEMINI_THINKING_LEVEL", "").strip().lower()
+GEMINI_RESPONSE_LENGTH = os.getenv("GEMINI_RESPONSE_LENGTH", "").strip().lower()
+_max_tokens_raw = os.getenv("GEMINI_MAX_OUTPUT_TOKENS", "").strip()
+GEMINI_MAX_OUTPUT_TOKENS = int(_max_tokens_raw) if _max_tokens_raw.isdigit() and int(_max_tokens_raw) > 0 else None
 
-def build_generate_config(system_instruction: str, **kwargs):
+RESPONSE_LENGTH_INSTRUCTIONS = {
+    "short": "【文章量設定】返答は100文字以内（1〜2文程度）で簡潔にまとめてください。既存の文字数制限よりこの指示を優先してください。",
+    "medium": "【文章量設定】返答は300文字以内で適度な長さにまとめてください。既存の文字数制限よりこの指示を優先してください。",
+    "long": "【文章量設定】返答は600文字以内でしっかり詳しく書いてください。既存の文字数制限よりこの指示を優先してください。",
+}
+
+def build_generate_config(system_instruction: str, apply_length: bool = True, **kwargs):
+    if apply_length and GEMINI_RESPONSE_LENGTH:
+        length_note = RESPONSE_LENGTH_INSTRUCTIONS.get(GEMINI_RESPONSE_LENGTH)
+        if not length_note and GEMINI_RESPONSE_LENGTH.isdigit() and int(GEMINI_RESPONSE_LENGTH) > 0:
+            length_note = f"【文章量設定】返答は{GEMINI_RESPONSE_LENGTH}文字以内で書いてください。既存の文字数制限よりこの指示を優先してください。"
+        if length_note:
+            system_instruction = f"{system_instruction}\n\n{length_note}"
     if GEMINI_THINKING_LEVEL:
         kwargs["thinking_config"] = types.ThinkingConfig(thinking_level=GEMINI_THINKING_LEVEL)
+    if GEMINI_MAX_OUTPUT_TOKENS is not None and apply_length:
+        kwargs.setdefault("max_output_tokens", GEMINI_MAX_OUTPUT_TOKENS)
     return types.GenerateContentConfig(system_instruction=system_instruction, **kwargs)
 
 if not Server or not Token:
